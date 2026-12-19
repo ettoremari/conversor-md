@@ -1,5 +1,7 @@
 """App desktop (PySide6, LGPL): arraste arquivos/pastas e receba .md. Opcional: monitorar uma pasta."""
+import importlib.util
 import sys
+import tempfile
 from pathlib import Path
 
 from PySide6.QtCore import QFileSystemWatcher, QThread, Signal
@@ -45,7 +47,14 @@ class Janela(QWidget):
         self.log = QTextEdit(readOnly=True)
         self.log.setPlaceholderText("Arraste arquivos ou pastas para cá…")
         self.motor = QComboBox()
-        self.motor.addItems(["auto", "markitdown", "docling", "pymupdf"])  # pymupdf = AGPL, opcional
+        motores = ["auto", "markitdown"]
+        for pacote, motor in (("docling", "docling"), ("pymupdf4llm", "pymupdf")):
+            try:
+                if importlib.util.find_spec(pacote) is not None:
+                    motores.append(motor)
+            except (ImportError, ValueError):
+                pass
+        self.motor.addItems(motores)
         self.recursivo = QCheckBox("Incluir subpastas")
         self.monitorar = QCheckBox("Monitorar pasta…")
         self.monitorar.toggled.connect(self._alternar_monitor)
@@ -113,7 +122,25 @@ class Janela(QWidget):
             self._converter([str(p) for p in novos])
 
 
+def smoke_test_empacotado() -> int:
+    """Converte uma planilha CSV temporária para validar o bundle sem abrir a GUI."""
+    try:
+        with tempfile.TemporaryDirectory(prefix="conversor-md-smoke-") as temp:
+            pasta = Path(temp)
+            origem = pasta / "smoke.csv"
+            origem.write_text("nome,valor\nAna,42\n", encoding="utf-8")
+            resultado = converter_arquivo(origem, pasta / "saida", "markitdown", usar_cache=False)
+            if not resultado.ok or resultado.destino is None:
+                return 1
+            texto = resultado.destino.read_text(encoding="utf-8")
+            return 0 if "Ana" in texto and "42" in texto else 2
+    except Exception:
+        return 3
+
+
 if __name__ == "__main__":
+    if "--smoke-test" in sys.argv:
+        sys.exit(smoke_test_empacotado())
     app = QApplication(sys.argv)
     j = Janela()
     j.show()

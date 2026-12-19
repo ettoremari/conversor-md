@@ -1,6 +1,6 @@
 [project]
 name = "conversor-md"
-version = "0.1.0"
+version = "0.2.2"
 description = "Converte arquivos locais para Markdown, para facilitar o processamento por LLMs"
 requires-python = ">=3.10"
 license = { text = "MIT" }

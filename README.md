@@ -15,6 +15,25 @@ formato que as LLMs processam melhor. Tudo roda no seu computador.
     python desktop/app.py
 Arraste arquivos/pastas, escolha a pasta de saída ou ative "Monitorar pasta".
 
+### Windows
+
+Baixe o executável de um único arquivo (`ConversorParaMarkdown.exe`) ou o pacote ZIP onedir
+(mais transparente para substituir bibliotecas Qt) na página [Releases do GitHub](https://github.com/ettoremari/conversor-md/releases).
+O workflow do Windows também roda um smoke test de conversão. O executável não é assinado digitalmente;
+o SmartScreen pode exibir um aviso ao primeiro uso. Inclua o `LICENSE` e `THIRD_PARTY_NOTICES.md`
+ao redistribuir o pacote.
+
+### HTML multiplataforma
+
+Abra [`conversor-md.html`](conversor-md.html) diretamente em Chrome, Edge ou Firefox. É um único arquivo,
+com as bibliotecas incorporadas, sem instalação, servidor, rede ou upload dos documentos. Suporta TXT/MD/LOG,
+CSV/TSV, JSON, HTML, DOCX e XLS/XLSX. PDFs, apresentações, imagens/OCR e formatos que exigem o host nativo
+não são suportados nesta edição HTML; use o app desktop ou a extensão.
+
+Para regenerar o HTML a partir das dependências versionadas:
+
+    python tools/build_standalone_html.py
+
 ## Estrutura
 - `src/conversor_core` — núcleo (usado por desktop, CLI e futura extensão/MCP)
 - `desktop/app.py` — interface PySide6
@@ -60,6 +79,11 @@ Os testes de integração opcionais ficam em `tests/browser/`. Eles requerem Pla
     playwright install chromium
     xvfb-run -a python tests/browser/test_extension_notification.py
     xvfb-run -a python tests/browser/test_native_messaging.py
+    xvfb-run -a python tests/browser/test_standalone_html.py
+
+O workflow `Windows executable` pode ser disparado manualmente ou por tag `v*`. Ele gera e testa o `.exe`
+onefile, cria também um ZIP onedir e anexa ambos, o HTML e os checksums a uma GitHub Release quando executado
+por tag.
 
 ## Licenças
 Código deste projeto: MIT (veja `LICENSE`). Dependências e seus termos: `THIRD_PARTY_NOTICES.md`.

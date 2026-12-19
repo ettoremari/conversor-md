@@ -1,0 +1,92 @@
+name: Windows executable
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-2022
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.8"
+          cache: pip
+
+      - name: Install app and PyInstaller
+        run: python -m pip install ".[desktop]" "pyinstaller>=6.10,<7"
+
+      - name: Build Windows onedir app
+        run: >-
+          python -m PyInstaller --noconfirm --clean --name ConversorParaMarkdown
+          --paths src --windowed --copy-metadata markitdown
+          --workpath build/onedir --distpath dist/onedir desktop/app.py
+
+      - name: Smoke-test onedir executable
+        shell: pwsh
+        run: |
+          & .\dist\onedir\ConversorParaMarkdown\ConversorParaMarkdown.exe --smoke-test
+          if ($LASTEXITCODE -ne 0) { throw "O smoke test do executável onedir falhou: $LASTEXITCODE" }
+
+      - name: Build single-file Windows executable
+        run: >-
+          python -m PyInstaller --noconfirm --clean --onefile --name ConversorParaMarkdown
+          --paths src --windowed --copy-metadata markitdown
+          --workpath build/onefile --distpath dist/onefile desktop/app.py
+
+      - name: Smoke-test onefile executable
+        shell: pwsh
+        run: |
+          & .\dist\onefile\ConversorParaMarkdown.exe --smoke-test
+          if ($LASTEXITCODE -ne 0) { throw "O smoke test do executável onefile falhou: $LASTEXITCODE" }
+
+      - name: Assemble release assets
+        shell: pwsh
+        run: |
+          Copy-Item README.md, LICENSE, THIRD_PARTY_NOTICES.md -Destination .\dist\onedir\ConversorParaMarkdown\
+          Compress-Archive -Path .\dist\onedir\ConversorParaMarkdown\* -DestinationPath .\dist\ConversorParaMarkdown-Windows-x64.zip -Force
+          New-Item -ItemType Directory -Path .\dist\release -Force | Out-Null
+          Copy-Item .\dist\onefile\ConversorParaMarkdown.exe, .\dist\ConversorParaMarkdown-Windows-x64.zip, .\conversor-md.html, .\LICENSE, .\THIRD_PARTY_NOTICES.md -Destination .\dist\release\
+          $files = Get-ChildItem .\dist\release -File
+          $lines = foreach ($file in $files) {
+            $hash = (Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToLower()
+            "$hash  $($file.Name)"
+          }
+          $lines | Set-Content .\dist\release\SHA256SUMS.txt
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ConversorParaMarkdown-Windows-x64
+          path: dist/release/*
+          if-no-files-found: error
+          retention-days: 30
+
+  publish-release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build-windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download build assets
+        uses: actions/download-artifact@v4
+        with:
+          name: ConversorParaMarkdown-Windows-x64
+          path: release-assets
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Conversor para Markdown ${{ github.ref_name }}
+          generate_release_notes: true
+          files: release-assets/*
