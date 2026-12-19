@@ -1,0 +1,14 @@
+:root { color-scheme: light dark; --bd: #8884; }
+body { font: 15px system-ui, sans-serif; margin: 0; }
+main { max-width: 720px; margin: 0 auto; padding: 24px 16px; }
+h1 { font-size: 20px; }
+.bar { display: flex; gap: 12px; align-items: center; margin: 12px 0; }
+#drop { border: 2px dashed var(--bd); border-radius: 12px; padding: 36px 16px; text-align: center; }
+#drop.over { background: #8881; }
+ul { list-style: none; padding: 0; }
+li { border: 1px solid var(--bd); border-radius: 8px; padding: 8px 12px; margin: 8px 0;
+     display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+li .nome { flex: 1; min-width: 160px; word-break: break-all; }
+li .info { opacity: .7; font-size: 13px; }
+li.erro .info { color: #c33; opacity: 1; }
+button, select { font: inherit; padding: 4px 10px; }

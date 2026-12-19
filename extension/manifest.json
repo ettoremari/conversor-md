@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Conversor para Markdown",
+  "version": "0.2.1",
+  "description": "Converte arquivos para .md localmente e sugere a conversão ao baixar documentos.",
+  "permissions": ["nativeMessaging", "downloads", "notifications", "storage"],
+  "icons": { "128": "icon.png" },
+  "action": { "default_title": "Conversor para Markdown", "default_icon": "icon.png" },
+  "background": {
+    "service_worker": "background.js",
+    "scripts": ["background.js"],
+    "type": "module"
+  },
+  "browser_specific_settings": {
+    "gecko": { "id": "conversor-md@local", "strict_min_version": "121.0" }
+  }
+}

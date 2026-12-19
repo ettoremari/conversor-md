@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Conversor para Markdown</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Conversor para Markdown</h1>
+    <div class="bar">
+      <label>Modo
+        <select id="modo">
+          <option value="auto">Automático</option>
+          <option value="local">Só no navegador</option>
+          <option value="desktop">App desktop</option>
+        </select>
+      </label>
+      <span id="status">verificando app desktop…</span>
+    </div>
+    <div id="drop">Arraste arquivos aqui ou <button id="escolher">escolha</button>
+      <input id="arquivos" type="file" multiple hidden>
+    </div>
+    <div class="bar"><button id="baixarTodos" disabled>Baixar todos</button>
+      <label><input type="checkbox" id="sugerir" checked> Sugerir conversão ao baixar documentos</label></div>
+    <ul id="lista"></ul>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

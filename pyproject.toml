@@ -1,0 +1,22 @@
+[project]
+name = "conversor-md"
+version = "0.1.0"
+description = "Converte arquivos locais para Markdown, para facilitar o processamento por LLMs"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = ["markitdown[all]>=0.1"]
+
+[project.optional-dependencies]
+pdf-agpl = ["pymupdf4llm"]  # AGPL-3.0: leia THIRD_PARTY_NOTICES.md antes de distribuir
+docling = ["docling"]
+desktop = ["PySide6"]
+
+[project.scripts]
+conversor-md = "conversor_core.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
