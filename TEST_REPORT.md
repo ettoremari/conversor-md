@@ -2,7 +2,7 @@
 
 **Data:** 19/12/2026
 **Versão da extensão:** 0.2.1
-**Resultado da verificação final:** 6/6 testes Node, 6/6 testes Python e 2/2 testes E2E Chromium passaram.
+**Resultado da verificação final:** 6/6 testes Node, 6/6 testes Python e 3/3 testes E2E Chromium (2 da extensão e 1 do HTML standalone) passaram. Os builds Windows onedir e onefile também passaram seus smoke tests no GitHub Actions.
 
 ## Problemas identificados e correções
 
@@ -24,12 +24,19 @@ Executada na raiz do projeto, em Chromium sob Xvfb:
 | `PYTHONPATH=src python3 -m unittest discover -s tests -v` | 6 testes Python passaram; 0 falhas. |
 | `xvfb-run -a python3 tests/browser/test_extension_notification.py` | Passou: download PDF com MIME `application/pdf`, caminho temporário sem sufixo e criação de notificação. |
 | `xvfb-run -a python3 tests/browser/test_native_messaging.py` | Passou: registro em perfil Chromium customizado, conexão ao host, conversão TXT e download do Markdown. |
+| `xvfb-run -a python3 tests/browser/test_standalone_html.py` | Passou via `file://`, sem requests externos: converte TXT, CSV, JSON, HTML, DOCX e XLSX; valida o conteúdo e baixa `.md`. |
 
 Os dois testes E2E também reconhecem Chromium instalado no sistema. Para rodá-los em outra máquina, instale Playwright e Chromium; em Linux sem display, use `xvfb-run` (ou configure um display gráfico).
 
 ## Testes de uso complementares
 
 Além da suíte final acima, os retestes de uso executados nesta tarefa cobriram sete conversões pela extensão (TXT, CSV, JSON, HTML, DOCX, XLSX e PDF), conversões offline de DOCX/PDF com acesso HTTP/HTTPS bloqueado, Native Messaging com conversão DOCX, e conversão em lote pelo aplicativo desktop de TXT, CSV, DOCX, XLSX e PDF. Os Markdown resultantes foram conferidos. A interface Qt foi executada em backend offscreen.
+
+## Executável Windows e artefatos
+
+O workflow `Windows executable` concluiu com sucesso no GitHub Actions (run [50549292794](https://github.com/ettoremari/conversor-md/actions/runs/50549292794), commit `5124b18`). Os builds onedir e onefile executaram `--smoke-test` no runner Windows e passaram; o teste usa MarkItDown para converter um CSV e validar o Markdown gerado. A coleta explícita dos dados do pacote Magika inclui o modelo `standard_v3_3` necessário em runtime. A opção `--collect-data` está documentada na [referência oficial do PyInstaller](https://pyinstaller.org/en/stable/usage.html).
+
+Foram baixados e verificados o executável onefile, o ZIP onedir, o HTML standalone, a licença, os avisos de terceiros e `SHA256SUMS.txt`; todas as somas listadas passaram em `sha256sum -c`. O HTML do pacote Windows corresponde ao HTML versionado (considerando a conversão normal de LF para CRLF no checkout Windows). O executável **não tem assinatura digital Authenticode**.
 
 ## Limites conhecidos
 
