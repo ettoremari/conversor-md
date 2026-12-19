@@ -34,8 +34,12 @@ jobs:
       - name: Smoke-test onedir executable
         shell: pwsh
         run: |
-          & .\dist\onedir\ConversorParaMarkdown\ConversorParaMarkdown.exe --smoke-test
-          if ($LASTEXITCODE -ne 0) { throw "O smoke test do executável onedir falhou: $LASTEXITCODE" }
+          $process = Start-Process -FilePath .\dist\onedir\ConversorParaMarkdown\ConversorParaMarkdown.exe -ArgumentList "--smoke-test" -PassThru -Wait
+          if ($process.ExitCode -ne 0) {
+            $log = Join-Path $env:TEMP "conversor-md-smoke-test.log"
+            if (Test-Path $log) { Get-Content $log | Write-Error }
+            throw "O smoke test do executável onedir falhou: $($process.ExitCode)"
+          }
 
       - name: Build single-file Windows executable
         run: >-
@@ -46,8 +50,12 @@ jobs:
       - name: Smoke-test onefile executable
         shell: pwsh
         run: |
-          & .\dist\onefile\ConversorParaMarkdown.exe --smoke-test
-          if ($LASTEXITCODE -ne 0) { throw "O smoke test do executável onefile falhou: $LASTEXITCODE" }
+          $process = Start-Process -FilePath .\dist\onefile\ConversorParaMarkdown.exe -ArgumentList "--smoke-test" -PassThru -Wait
+          if ($process.ExitCode -ne 0) {
+            $log = Join-Path $env:TEMP "conversor-md-smoke-test.log"
+            if (Test-Path $log) { Get-Content $log | Write-Error }
+            throw "O smoke test do executável onefile falhou: $($process.ExitCode)"
+          }
 
       - name: Assemble release assets
         shell: pwsh

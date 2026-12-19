@@ -2,6 +2,7 @@
 import importlib.util
 import sys
 import tempfile
+import traceback
 from pathlib import Path
 
 from PySide6.QtCore import QFileSystemWatcher, QThread, Signal
@@ -124,6 +125,13 @@ class Janela(QWidget):
 
 def smoke_test_empacotado() -> int:
     """Converte uma planilha CSV temporária para validar o bundle sem abrir a GUI."""
+    log = Path(tempfile.gettempdir()) / "conversor-md-smoke-test.log"
+    log.unlink(missing_ok=True)
+
+    def falhar(codigo: int, mensagem: str) -> int:
+        log.write_text(mensagem, encoding="utf-8")
+        return codigo
+
     try:
         with tempfile.TemporaryDirectory(prefix="conversor-md-smoke-") as temp:
             pasta = Path(temp)
@@ -131,11 +139,13 @@ def smoke_test_empacotado() -> int:
             origem.write_text("nome,valor\nAna,42\n", encoding="utf-8")
             resultado = converter_arquivo(origem, pasta / "saida", "markitdown", usar_cache=False)
             if not resultado.ok or resultado.destino is None:
-                return 1
+                return falhar(1, f"Conversão falhou: {resultado.mensagem}")
             texto = resultado.destino.read_text(encoding="utf-8")
-            return 0 if "Ana" in texto and "42" in texto else 2
+            if "Ana" not in texto or "42" not in texto:
+                return falhar(2, f"Conteúdo inesperado: {texto!r}")
+            return 0
     except Exception:
-        return 3
+        return falhar(3, traceback.format_exc())
 
 
 if __name__ == "__main__":
