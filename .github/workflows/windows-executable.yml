@@ -28,7 +28,7 @@ jobs:
       - name: Build Windows onedir app
         run: >-
           python -m PyInstaller --noconfirm --clean --name ConversorParaMarkdown
-          --paths src --windowed --copy-metadata markitdown
+          --paths src --windowed --copy-metadata markitdown --collect-data magika
           --workpath build/onedir --distpath dist/onedir desktop/app.py
 
       - name: Smoke-test onedir executable
@@ -44,7 +44,7 @@ jobs:
       - name: Build single-file Windows executable
         run: >-
           python -m PyInstaller --noconfirm --clean --onefile --name ConversorParaMarkdown
-          --paths src --windowed --copy-metadata markitdown
+          --paths src --windowed --copy-metadata markitdown --collect-data magika
           --workpath build/onefile --distpath dist/onefile desktop/app.py
 
       - name: Smoke-test onefile executable
